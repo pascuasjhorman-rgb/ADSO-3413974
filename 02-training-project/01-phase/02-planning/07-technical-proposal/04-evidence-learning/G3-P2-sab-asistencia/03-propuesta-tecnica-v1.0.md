@@ -1,11 +1,12 @@
-# B3 · Propuesta Técnica del Proyecto BioSENA / SAB — Versión 1.0 *(Borrador Base)*
+# B3 · Propuesta Técnica del Proyecto BioSENA / SAB — Versión 1.0
 
 **Proyecto:** Sistema de Asistencia Biométrica y Control Operativo (**BioSENA / SAB**)  
 **Referencia del caso:** `SRS-SAB-001` (v2.3) · **Ficha:** 3413974 · **Autor:** `@pascuasjhorman-rgb`  
 **Entregable:** Guía 3 · Producto 2 · Artefacto B3 (RAP 593062)  
-**Fecha base:** `2026-12-01`  
+**Variante del escenario aplicada:** **Variante B** (`120` usuarios totales, `30` concurrentes pico, `2` sedes —Comercio e Industria—, `99,5 %` disponibilidad, tope Año 1 `$70.000.000 COP`)  
+**Fecha versión 1.0:** `2026-12-03`  
 
-> **Estado respecto a la Variante del Escenario:** La estructura íntegra de **12 secciones**, arquitectura ajustada, matriz de cronograma con EDT de 12 tareas y ruta crítica calculada, riesgos técnicos/operativos y condiciones legales están construidas. Las cifras económicas, cantidades por sede/usuario y metas específicas dependientes de la variante del escenario están señaladas como **`[PENDIENTE_VARIANTE]`** para actualizarse automáticamente una vez confirmada la variante (A, B, C o D) y completado el presupuesto B2.
+> **Nota sobre supuesto de Variante B:** Por ajuste directo al piloto bi-sede del `SRS-SAB-001`, se estructura la solución bajo los parámetros de la **Variante B** del Anexo A (`Rubricas_G3.md`), declarando como supuesto contractual el SLA de `99,5 %` mensual y capacidad nominal pico de `30` usuarios concurrentes (con reserva de escalado $+25\%$).
 
 ---
 
@@ -15,10 +16,11 @@ La presente propuesta técnica y comercial define la arquitectura, especificacio
 
 El proyecto resuelve la pérdida de hasta `45` minutos efectivos por jornada formativa ocasionada por el llamado a lista manual y el registro fragmentado en plataforma actual, implementando una aplicación web modular en 3 capas con código QR rotativo cada `15 s`, verificación biométrica desacoplada (*WebAuthn/Facial*) y ruta alternativa supervisada bajo cumplimiento estricto de la **Ley 1581 de 2012**.
 
-- **Alcance de usuarios / sedes:** **`[PENDIENTE_VARIANTE]`**
+- **Alcance de usuarios / sedes:** **`120` usuarios totales (`30` concurrentes pico) en `2` sedes piloto (Comercio e Industria)**
 - **Duración total de implementación (Ruta Crítica):** `46` días hábiles (`9,2` semanas calendario)
-- **Precio total de venta propuesto (con IVA):** **`[PENDIENTE_VARIANTE — Remite a B2]`**
-- **Disponibilidad objetivo del servicio:** **`[PENDIENTE_VARIANTE]`**
+- **Precio total de venta Año 1 (con Contingencia, Margen 15 % e IVA 19 %):** **`$58.729.720 COP`** *(16,1 % por debajo del tope de `$70.000.000`)*
+- **Inversión integral proyectada a 36 meses (con IVA):** **`$81.927.160 COP`**
+- **Disponibilidad objetivo del servicio (`ANS-01`):** **`>= 99,5 %` mensual** (máx. `3,6 horas` de indisponibilidad/mes)
 
 ---
 
@@ -41,7 +43,7 @@ A partir del diagnóstico documentado en el repositorio del proyecto (`03-execut
   - Módulo **Instructor:** apertura/cierre de sesiones sin cruce horario, proyección de QR, monitoreo en tiempo real, registro manual auditado en contingencia y exportación en **PDF** y **XLSX**.
   - Módulo **Superadmin:** administración de sedes, fichas, programas, ambientes, horarios, novedades, bitácora inmutable *append-only* y supresión legal de biometría al egreso (`CU-17`).
 - Aprovisionamiento del esquema de base de datos relacional normalizado en **3FN (`12` tablas en MariaDB InnoDB)**.
-- Suministro y configuración de **`[PENDIENTE_VARIANTE]`** lectores biométricos estándar W3C WebAuthn / USB (`FT-HW-02`), despliegue en nube VPS (`N2`/`N3`) y capacitación por rol.
+- Suministro y configuración de **`5` lectores biométricos USB HID DigitalPersona 4500 (`FT-HW-02`)** (`2` por sede + `1` respaldo), despliegue en VPS Cloud **DigitalOcean (`4 vCPU / 8 GB / 160 GB SSD`, `N2`/`N3`)** y capacitación por rol (`24 h`).
 
 ### 3.2 Exclusiones
 - No incluye provisión ni ampliación de enlaces de internet ISP de las sedes del cliente, cableado estructurado ni estaciones PC/tablets de usuarios finales (`N1`).
@@ -122,28 +124,38 @@ El proyecto se ejecuta bajo un enfoque iterativo incremental (**Scrum adaptado**
 
 ## 8. Costos y Presupuesto Resumido
 
-El presupuesto detallado con cálculo de costos directos e indirectos, costos únicos y recurrentes a `36` meses, trazabilidad por nodo (`N1`–`N5`), reserva de contingencia matemática, margen de utilidad declarada e IVA (`19 %`) reside en la hoja de cálculo viva **`02-presupuesto-sw-hw.xlsx`**.
+El presupuesto detallado con fórmulas vivas, clasificación directos/indirectos y únicos/recurrentes a `36` meses, trazabilidad 100 % hacia los nodos (`N1`–`N5`), reserva de contingencia matemática (`8,29 %`), margen de utilidad (`15 %` sobre precio neto = `Costo/(1-0,15)`) e IVA (`19 %`) aplicado al final reside en [`02-presupuesto-sw-hw.xlsx`](./02-presupuesto-sw-hw.xlsx):
 
-- **Subtotal Software y Desarrollo:** **`[PENDIENTE_VARIANTE]`**
-- **Subtotal Hardware e Infraestructura:** **`[PENDIENTE_VARIANTE]`**
-- **Reserva de Contingencia (Suma de Valores Esperados de Riesgos):** **`[PENDIENTE_VARIANTE]`**
-- **Precio de Venta Final (con Margen e IVA 19 %):** **`[PENDIENTE_VARIANTE]`**
+| Concepto Presupuestal (`B2`) | Año 1 (12 Meses COP) | Años 2–3 (24 Meses COP) | Total 36 Meses (COP) |
+|---|---|---|---|
+| **Subtotal Software** (Talento SW 570 h + Dominio + Licencias `$0`) | `$23.945.000` | `$240.000` | `$24.185.000` |
+| **Subtotal Hardware e Infraestructura** (`5` lectores + VPS DO + Storage `N4`) | `$4.484.800` | `$6.009.600` | `$10.494.400` |
+| **Subtotal Servicios, Capacitación, Soporte e Indirectos** | `$10.310.000` | `$10.320.000` | `$20.630.000` |
+| **SUBTOTAL COSTOS SIN IVA** | **`$38.739.800`** | **`$16.569.600`** | **`$55.309.400`** |
+| **Reserva de Contingencia** (Suma Valores Esperados 7 riesgos = `8,29 %`) | `$3.210.000` | `$0` | `$3.210.000` |
+| **Costo Total Base (`Subtotal + Contingencia`)** | **`$41.949.800`** | **`$16.569.600`** | **`$58.519.400`** |
+| **Utilidad Comercial (`15 %` margen sobre precio neto)** | `$7.402.906` | `$2.924.047` | `$10.326.953` |
+| **IVA (`19 %` aplicado sobre valor venta neto)** | `$9.377.014` | `$3.694.793` | `$13.080.807` |
+| **PRECIO TOTAL DE VENTA CON IVA** | **`$58.729.720`** | **`$23.197.440`** | **`$81.927.160`** |
+
+> **Validación contra tope Variante B (`$70.000.000`):** El Año 1 integral (incluyendo margen e IVA) queda **`$11.270.280 COP` (`16,1 %`) por debajo del tope máximo**, y el análisis comparativo de proveedores reside en [`01-comparativo-proveedores.md`](./01-comparativo-proveedores.md).
 
 ---
 
 ## 9. Matriz de Riesgos del Proyecto (7 Riesgos Identificados)
 
-Elaborada reutilizando los vectores técnicos identificados en `03-execute/24-week/02-optional-activity/gobernanza-asistencia.zip` (`GOB-05`) y `03-execute/23-week/02-optional-activity/Plan de contingencia.png`:
+Elaborada reutilizando los vectores técnicos identificados en `03-execute/24-week/02-optional-activity/gobernanza-asistencia.zip` (`GOB-05`) y `03-execute/23-week/02-optional-activity/Plan de contingencia.png`, calculada en [`02-presupuesto-sw-hw.xlsx`](./02-presupuesto-sw-hw.xlsx) (hoja `2_Riesgos_Contingencia`):
 
-| N.º | Riesgo | Causa Raíz | Probabilidad (%) | Impacto ($) | Valor Esperado (`P × I`) | Respuesta | Plan de Acción y Responsable |
+| N.º | Riesgo | Causa Raíz | Prob. (%) | Impacto (COP) | Valor Esperado (`P × I`) | Respuesta | Plan de Acción y Responsable |
 |---|---|---|---|---|---|---|---|
-| **R1** | Incompatibilidad o fallo de lector biométrico en aula (`SEC-HW`) | Variación de drivers en PC de ambiente o fallo físico del puerto USB | `20 %` | **`[PENDIENTE_VARIANTE]`** | **`[=P*I]`** | **Mitigar** | Probar lectores estándar CTAP2/WebAuthn con unidades de respaldo y mantener ruta de contingencia manual supervisada (`RN-015`). Resp.: Líder Técnico. |
-| **R2** | Desincronización de reloj provocando rechazo falso de QR (`SEC-09`) | Deriva horaria entre servidores o clientes al validar ventana `15 s` | `15 %` | **`[PENDIENTE_VARIANTE]`** | **`[=P*I]`** | **Mitigar** | Forzar validación exclusiva con reloj UTC del servidor sincronizado vía NTP (`<= 2 s`) y endpoint `/api/salud`. Resp.: Especialista BD/Infra. |
-| **R3** | Caída temporal de conectividad internet en sede durante inicio de clase | Saturación Wi-Fi institucional o corte externo ISP en hora pico | `25 %` | **`[PENDIENTE_VARIANTE]`** | **`[=P*I]`** | **Aceptar / Mitigar** | Habilitar registro manual digital diferido con motivo por el instructor (`POL-SEC-05`) sin bloqueo de clase. Resp.: Instructor / Líder. |
-| **R4** | Incidente de seguridad o exposición indebida de datos personales (`SEC-06`/`07`) | Mala configuración CORS, endpoint sin RBAC o fallo de cifrado en BD | `10 %` | **`[PENDIENTE_VARIANTE]`** | **`[=P*I]`** | **Evitar** | Pruebas obligatorias OWASP en `T4.1`, restricción CORS al dominio productivo, Argon2id y cifrado AES-256 en reposo. Resp.: Especialista Seguridad. |
-| **R5** | Sobrecarga concurrente de servidores al inicio simultáneo de jornadas | Picos concentrados superando estimación base de workers/conexiones | `15 %` | **`[PENDIENTE_VARIANTE]`** | **`[=P*I]`** | **Transferir / Mitigar** | Escalamiento vertical rápido del plan VPS Cloud y *connection pooling* dimensionado $+25\%$. Resp.: Líder Técnico. |
-| **R6** | Retraso en validación o entrega de insumos de contraparte (horarios/sedes) | Disponibilidad limitada de contraparte administrativa durante hitos `H1`/`H2` | `30 %` | **`[PENDIENTE_VARIANTE]`** | **`[=P*I]`** | **Mitigar** | Carga por lotes mediante plantillas CSV/XLSX estándar y actas semanales cortas con la contraparte. Resp.: Gerente / Equipo. |
-| **R7** | Pérdida de disponibilidad por daño lógico o corrupción de BD | Falla de almacenamiento SSD o actualización fallida en producción | `5 %` | **`[PENDIENTE_VARIANTE]`** | **`[=P*I]`** | **Transferir / Mitigar** | Backups diarios cifrados en almacenamiento externo (`N4`) garantizando `RPO <= 24 h` y `RTO <= 4 h`. Resp.: Especialista BD. |
+| **R1** | Incompatibilidad o fallo de lector biométrico en aula (`SEC-HW`) | Variación de drivers en PC o fallo físico puerto USB | `20 %` | `$1.200.000` | **`$240.000`** | **Mitigar** | Lectores HID 4500 con `1` unidad de respaldo + ruta manual supervisada (`RN-015`). Resp.: Líder Técnico. |
+| **R2** | Desincronización de reloj provocando rechazo falso de QR (`SEC-09`) | Deriva horaria entre servidores o clientes vs. ventana `15 s` | `15 %` | `$1.800.000` | **`$270.000`** | **Mitigar** | Validación exclusiva con reloj UTC del servidor sincronizado vía NTP (`<= 2 s`) y `/api/salud`. Resp.: Esp. BD/Infra. |
+| **R3** | Caída temporal de internet en sede durante inicio de clase | Saturación Wi-Fi institucional o corte ISP en hora pico | `25 %` | `$2.000.000` | **`$500.000`** | **Mitigar / Aceptar** | Registro manual digital diferido con motivo por el instructor (`POL-SEC-05`) sin bloqueo. Resp.: Instructor / Líder. |
+| **R4** | Incidente de seguridad o exposición indebida de datos (`SEC-06`/`07`) | Mala configuración CORS, endpoint sin RBAC o fallo cifrado | `10 %` | `$6.500.000` | **`$650.000`** | **Evitar** | Pruebas obligatorias OWASP en `T4.1`, CORS estricto, Argon2id y cifrado AES-256. Resp.: Esp. Seguridad. |
+| **R5** | Sobrecarga concurrente en picos de inicio de jornada | Picos superiores a `30` concurrentes simultáneos | `15 %` | `$3.200.000` | **`$480.000`** | **Transferir / Mitigar** | Escalamiento vertical rápido VPS DigitalOcean y *pool* dimensionado $+25\%$. Resp.: Líder Técnico. |
+| **R6** | Retraso en entrega de insumos de contraparte (horarios/sedes) | Disponibilidad limitada de contraparte en hitos `H1`/`H2` | `30 %` | `$2.400.000` | **`$720.000`** | **Mitigar** | Carga por lotes CSV/XLSX estándar y actas semanales cortas con contraparte. Resp.: Gerente / Equipo. |
+| **R7** | Pérdida de disponibilidad por daño lógico o corrupción de BD | Falla almacenamiento SSD o migración fallida en prod. | `5 %` | `$7.000.000` | **`$350.000`** | **Transferir / Mitigar** | Backups diarios cifrados en Object Storage externo (`N4`) garantizando `RPO <= 24 h` / `RTO <= 4 h`. Resp.: Esp. BD. |
+| **TOTAL** | **RESERVA DE CONTINGENCIA (7 Riesgos Cubiertos)** | — | — | — | **`$3.210.000`** | — | **Representa `8,29 %` del Subtotal Año 1 (rango `5–15 %`).** |
 
 ---
 
