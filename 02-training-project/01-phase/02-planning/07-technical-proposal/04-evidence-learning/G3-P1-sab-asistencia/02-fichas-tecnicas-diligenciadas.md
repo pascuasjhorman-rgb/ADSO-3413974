@@ -5,7 +5,7 @@
 **Formato aplicado:** [`01-formato-ficha-tecnica.md`](./01-formato-ficha-tecnica.md) (`FT-BIO-STD-v1.0` — 15 campos)  
 **Reutilización en el fork:** Insumos base tomados de `02-training-project/01-phase/02-planning/06-architecture/04-evidence-learning/G2-P1-sab-asistencia/01-ficha-interpretacion-plataforma.md`, `05-vista-despliegue.md` y `03-execute/24-week/02-optional-activity/gobernanza-asistencia.zip` (`GOB-06`).
 
-> **Estado respecto a la Variante del Escenario:** Las especificaciones funcionales, de protocolo, arquitectura y seguridad de estas 4 fichas son firmes según el SRS v2.3. Los parámetros cuantitativos marcados como **`[PENDIENTE_VARIANTE]`** (usuarios totales, pico concurrente, cantidad de sedes, disponibilidad objetivo y dimensionamiento derivado de hardware) se completarán exactamente apenas el instructor confirme la variante asignada (A, B, C o D).
+> **Aplicación de la Variante del Escenario (Anexo A):** Se aplica la **Variante B** (`120` usuarios totales, `30` usuarios concurrentes pico, `2` sedes —Comercio e Industria—, `99,5 %` de disponibilidad mensual objetivo y tope primer año de `$70.000.000 COP`), por ser la variante estructuralmente compatible con el piloto bi-sede definido en el `SRS-SAB-001` v2.3. Conforme al Anexo A de `Rubricas_G3.md`, el ajuste de disponibilidad (`99,0 %` $\to$ `99,5 %`) y de concurrencia (`100` prueba límite $\to$ `30` pico nominal en ficha) se declara explícitamente como supuesto del ejercicio contratado.
 
 ---
 
@@ -19,7 +19,7 @@
 | **4. Versión / Edición de referencia** | Versión `1.0` (sobre Python `3.12+`, FastAPI `0.115+`, HTML5/CSS3/ES2022) |
 | **5. Descripción funcional y rol en SAB** | Sistema central compuesto por capa de presentación SPA (Aprendiz, Instructor, Superadmin) y capa de negocio/servicios REST bajo arquitectura modular en 3 capas con patrones *Strategy* (verificación WebAuthn/Facial/Manual) y *Facade* (`AsistenciaFacade`). |
 | **6. Requisitos y casos de uso atendidos** | `RF-SAB-001` a `RF-SAB-100`; `RNF-SAB-001` a `RNF-SAB-040`; `CU-01` a `CU-30`. |
-| **8. Cantidad y unidad de medida** | `1` sistema integral desplegado por entorno productivo cubriendo **`[PENDIENTE_VARIANTE: N]`** sedes y **`[PENDIENTE_VARIANTE: U]`** usuarios activos. |
+| **8. Cantidad y unidad de medida** | `1` sistema integral desplegado en entorno productivo cubriendo **`2` sedes** (Comercio e Industria), **`120` usuarios totales** y **`30` concurrentes pico** (Variante B). |
 | **9. Compatibilidad e integraciones** | Navegadores Chrome 110+, Edge 110+, Firefox 110+, Safari 16+ (móvil y escritorio desde 320 px); estándar W3C WebAuthn / FIDO2; exportación estándar PDF y XLSX; motor SQL compatible MariaDB/InnoDB. |
 | **10. Normas y estándares aplicables** | Ley 1581 de 2012, Decreto 1074 de 2015, Ley 23 de 1982, Decisión Andina 351 de 1993, Ley 1273 de 2009, ISO/IEC 25010, WCAG 2.1/2.2 Nivel AA. |
 | **11. Seguridad, privacidad y continuidad** | TLS 1.2+ obligatorio, contraseñas con Argon2id/bcrypt y sal única, JWT con expiración de 30 min, cero almacenamiento de huellas o rostros crudos en logs/BD, bitácora inmutable de auditoría y ruta alternativa sin biometría (`RN-015`). |
@@ -35,8 +35,8 @@
 | 1 | Latencia de respuesta de consultas y marcación (percentil 95) | $\le 3{,}0$ | Segundos (s) | Prueba de carga automatizada (`k6` / `Locust`) sobre `/api/v1/attendance` con lectura en reporte p95. |
 | 2 | Tiempo máximo del flujo completo de marcación de asistencia | $\le 30$ | Segundos (s) | Prueba cronometrada de extremo a extremo desde lectura QR hasta confirmación visual (`RNF-SAB-015`). |
 | 3 | Vigencia de código QR rotativo y código manual de contingencia | `15` (QR) / `60` (manual) | Segundos (s) | Inspección de constantes del servidor NTP y prueba de rechazo HTTP 401 tras vencimiento (`RN-004`). |
-| 4 | Capacidad de usuarios totales y concurrencia simultánea en pico | **`[PENDIENTE_VARIANTE]`** | Usuarios totales / concurrentes | Prueba de estrés con usuarios virtuales concurrentes simulando inicio simultáneo de sesiones. |
-| 5 | Disponibilidad mensual objetivo del servicio web | **`[PENDIENTE_VARIANTE]`** | Porcentaje mensual (%) | Monitoreo continuo `/api/salud` durante ventana de 30 días y cálculo de tiempo operativo efectivo. |
+| 4 | Capacidad de usuarios totales y concurrencia simultánea en pico | `120` totales / `30` concurrentes (soporta ráfaga $+25\% = 38$) | Usuarios totales / concurrentes | Prueba de estrés (`Locust`) con `38` usuarios virtuales concurrentes simulando inicio simultáneo de sesiones. |
+| 5 | Disponibilidad mensual objetivo del servicio web | $\ge 99{,}5\%$ (máx. `3,6 h` de caída al mes) | Porcentaje mensual (%) | Monitoreo continuo `/api/salud` durante ventana de 30 días y cálculo de tiempo operativo efectivo. |
 | 6 | Adaptabilidad visual mínima de interfaz web (*Responsive*) | $\ge 320$ sin scroll horizontal | Píxeles (px) de ancho | Inspección con DevTools en viewport `320x568` y auditoría automatizada WCAG 2.1 AA (contraste $\ge 4{,}5:1$). |
 | 7 | Tasa de duplicidad de asistencia permitida por sesión y aprendiz | $0$ (máx. 1 registro válido) | Registros duplicados | Prueba de peticiones concurrentes idénticas verificando respuesta HTTP `409 Conflict` y `UNIQUE (id_sesion, id_aprendiz)`. |
 
@@ -52,7 +52,7 @@
 | **4. Versión / Edición de referencia** | `10.4` LTS o superior con motor transaccional `InnoDB` y juego de caracteres `utf8mb4` |
 | **5. Descripción funcional y rol en SAB** | Aloja el esquema normalizado en 3FN `sab_asistencia` (`12` tablas), garantiza atomicidad transaccional en marcaciones concurrentes, aplica llaves foráneas y unicidad, y resguarda la bitácora inmutable de auditoría. |
 | **6. Requisitos y casos de uso atendidos** | `RF-SAB-006` a `017`, `029`, `050` a `054`; `RNF-SAB-005`, `006`, `010`, `025`; `CU-02`, `08`, `17`, `18`. |
-| **8. Cantidad y unidad de medida** | `1` instancia lógica primaria productiva (+ mecanismo de respaldo automatizado diario) dimensionada para **`[PENDIENTE_VARIANTE]`** usuarios y sedes. |
+| **8. Cantidad y unidad de medida** | `1` instancia lógica primaria productiva (+ respaldo externo cifrado diario) dimensionada para **`120` usuarios** en **`2` sedes** (Variante B). |
 | **9. Compatibilidad e integraciones** | Protocolo TCP/IP puerto `3306` en red privada interna; conector compatible Python SQLAlchemy / `PyMySQL` (licencia MIT); exportación estándar SQL (`mysqldump`) compatible con entornos Linux y XAMPP de formación. |
 | **10. Normas y estándares aplicables** | SQL ANSI/ISO, Ley 1581 de 2012 (integridad, acceso restringido y supresión verificable), ISO/IEC 27001:2022 (controles de respaldo y bitácora). |
 | **11. Seguridad, privacidad y continuidad** | Puerto `3306` cerrado a internet (acceso exclusivo desde subred privada de API), usuarios con privilegio mínimo por rol (sin `UPDATE`/`DELETE` sobre `bitacora_auditoria`), respaldos diarios cifrados GPG/AES-256. |
@@ -66,7 +66,7 @@
 | # | Parámetro técnico | Valor requerido | Unidad de medida | Método de verificación |
 |---|---|---|---|---|
 | 1 | Cumplimiento transaccional e integridad referencial | $100\%$ ACID (`InnoDB` con FK activas) | Porcentaje de tablas transaccionales | Ejecución del script DDL verificando `ENGINE=InnoDB`, 12 tablas en 3FN y rechazo de inserciones huérfanas. |
-| 2 | Capacidad mínima de conexiones simultáneas en pool | $\ge$ **`[PENDIENTE_VARIANTE]`** (mín. base 150) | Conexiones TCP activas | Consulta `SHOW VARIABLES LIKE 'max_connections';` y prueba de concurrencia desde Uvicorn/SQLAlchemy. |
+| 2 | Capacidad mínima de conexiones simultáneas en pool | $\ge 150$ conexiones (`30` concurrentes $\times 3$ + reserva) | Conexiones TCP activas | Consulta `SHOW VARIABLES LIKE 'max_connections';` y prueba de concurrencia desde Uvicorn/SQLAlchemy. |
 | 3 | Latencia de consultas indexadas simples (p95) | $\le 50$ | Milisegundos (ms) | Medición con `EXPLAIN ANALYZE` y profiling sobre índices B-Tree de `asistencia` y `sesion_formacion`. |
 | 4 | Objetivo de Punto de Recuperación (**RPO**) | $\le 24$ | Horas (h) | Verificación de registro cron de `mysqldump --single-transaction` ejecutado cada 24 horas a las 23:00. |
 | 5 | Objetivo de Tiempo de Recuperación (**RTO**) | $\le 4$ | Horas (h) | Simulacro trimestral cronometrado de restauración completa de volcado cifrado en instancia de prueba. |
@@ -85,7 +85,7 @@
 | **4. Versión / Edición de referencia** | Arquitectura `x86_64` con SO Linux LTS (`Ubuntu Server 22.04 LTS` o distribución empresarial equivalente) |
 | **5. Descripción funcional y rol en SAB** | Provee el cómputo, memoria RAM, almacenamiento SSD NVMe y conectividad de red TLS donde operan los contenedores/servicios Nginx, FastAPI/Uvicorn y MariaDB durante los 36 meses del proyecto. |
 | **6. Requisitos y casos de uso atendidos** | `RNF-SAB-002`, `RNF-SAB-007`, `RNF-SAB-008`, `RNF-SAB-009`, `RNF-SAB-010`, `RNF-SAB-011`. |
-| **8. Cantidad y unidad de medida** | `1` instancia productiva principal (+ `1` volumen de respaldo externo) dimensionada según **`[PENDIENTE_VARIANTE]`**. |
+| **8. Cantidad y unidad de medida** | `1` instancia VPS productiva (`4` vCPU / `8` GiB RAM / `160` GB SSD) + `1` volumen Object Storage externo (`250` GB para backups `N4`) dimensionados para **Variante B** (`30` concurrentes, `2` sedes). |
 | **9. Compatibilidad e integraciones** | Soporte nativo para Docker Engine / Docker Compose, `systemd-timesyncd` (NTP), Certbot/TLS 1.2+ y firewall `ufw`/`iptables`. |
 | **10. Normas y estándares aplicables** | ISO/IEC 27001:2022 (seguridad física/lógica del centro de datos), Tier III o SLA equivalente del proveedor, Ley 1581 de 2012 (transmisión segura y acuerdos de procesamiento). |
 | **11. Seguridad, privacidad y continuidad** | Firewall perimetral permitiendo únicamente TCP `443` (HTTPS), `80` (redirección a HTTPS) y SSH `22` restringido por llave pública; volúmenes cifrados en reposo y backups externos automáticos. |
@@ -98,11 +98,11 @@
 
 | # | Parámetro técnico | Valor requerido | Unidad de medida | Método de verificación |
 |---|---|---|---|---|
-| 1 | Capacidad de procesamiento (núcleos virtuales) | **`[PENDIENTE_VARIANTE]`** (base arq. $\ge 4$) | vCPU (`x86_64`) | Comando `nproc` / `lscpu` en consola Linux y verificación de no saturación (< 75 % CPU en prueba pico). |
-| 2 | Memoria RAM dedicada mínima | **`[PENDIENTE_VARIANTE]`** (base arq. $\ge 8$) | GiB de RAM | Comando `free -h` y monitorización de uso sin intercambio (*swap*) bajo carga concurrente. |
-| 3 | Almacenamiento primario de estado sólido | $\ge 80$ (ajustable según crecimiento 36 meses) | GB SSD NVMe | Comando `df -h` y verificación de lectura/escritura aleatoria SSD del proveedor. |
-| 4 | Transferencia mensual / Ancho de banda garantizado | **`[PENDIENTE_VARIANTE]`** (enlace $\ge 100$ Mbps) | TB/mes y Mbps | Ficha técnica del proveedor cloud y prueba `iperf3` / medición de carga pico simultánea. |
-| 5 | SLA de disponibilidad de infraestructura del proveedor | $\ge$ **`[PENDIENTE_VARIANTE]`** | Porcentaje mensual (%) | Contrato público SLA del proveedor y verificación mensual de uptime. |
+| 1 | Capacidad de procesamiento (núcleos virtuales) | `4` vCPU dedicados/compartidos equilibrados (`x86_64`) | vCPU (`x86_64`) | Comando `nproc` / `lscpu` en consola Linux y verificación de no saturación (< 70 % CPU con `38` concurrentes). |
+| 2 | Memoria RAM dedicada mínima | `8` GiB RAM ECC | GiB de RAM | Comando `free -h` y monitorización de uso sin intercambio (*swap*) bajo carga concurrente. |
+| 3 | Almacenamiento primario de estado sólido | `160` GB SSD NVMe (requerido $\ge 65$ GB proyectados a 36 m) | GB SSD NVMe | Comando `df -h` y verificación de lectura/escritura aleatoria SSD del proveedor. |
+| 4 | Transferencia mensual / Ancho de banda garantizado | `5` TB/mes de transferencia · enlace $\ge 100$ Mbps | TB/mes y Mbps | Ficha técnica del proveedor cloud y prueba `iperf3` / cálculo de pico (`17,3 Mbps` requeridos). |
+| 5 | SLA de disponibilidad de infraestructura del proveedor | $\ge 99{,}99\%$ (supera meta servicio $99{,}5\%$) | Porcentaje mensual (%) | Contrato público SLA del proveedor y verificación mensual de uptime. |
 | 6 | Desviación máxima de reloj sincronizado (NTP) | $\le 2{,}0$ | Segundos (s) | Comando `timedatectl status` verificando sincronización activa contra `co.pool.ntp.org`. |
 
 ---
@@ -117,7 +117,7 @@
 | **4. Versión / Edición de referencia** | Interfaz USB 2.0 / USB-C con compatibilidad estándar **W3C WebAuthn Level 2 / FIDO2 CTAP2** o SDK estándar de cotejo sin exportación de imagen cruda |
 | **5. Descripción funcional y rol en SAB** | Permite el enrolamiento y la verificación biométrica en los equipos de ambiente donde el aprendiz no utilice biometría propia en su dispositivo móvil, garantizando la captura segura del desafío criptográfico WebAuthn o plantilla protegida. |
 | **6. Requisitos y casos de uso atendidos** | `RF-SAB-017`, `RF-SAB-024`, `RF-SAB-025`, `RF-SAB-057`, `RN-014`, `RN-021`; `CU-04`, `CU-06`. |
-| **8. Cantidad y unidad de medida** | **`[PENDIENTE_VARIANTE: Sedes × unidades por sede + respaldo]`** unidades físicas. |
+| **8. Cantidad y unidad de medida** | **`5` unidades físicas** (`2` sedes × `2` estaciones activas por sede + `1` unidad de respaldo operativo — Variante B). |
 | **9. Compatibilidad e integraciones** | Compatibilidad *Plug & Play* o estándar HID/CCID en Windows 10/11 y Linux Ubuntu 22.04+, operable desde navegadores Chrome/Edge/Firefox sin exponer plantillas crudas por red. |
 | **10. Normas y estándares aplicables** | Ley 1581 de 2012 (art. 5 y 6 datos sensibles), W3C WebAuthn / FIDO2 CTAP2, ISO/IEC 19794-2 (interoperabilidad de minutiae biométrica si aplica lector óptico) y certificaciones eléctricas CE / FCC. |
 | **11. Seguridad, privacidad y continuidad** | Almacenamiento/proceso criptográfico en elemento seguro del dispositivo o envío exclusivo de aserción firmada al servidor; nunca transmite ni persiste imagen BMP/PNG cruda de la huella en bitácoras. |
